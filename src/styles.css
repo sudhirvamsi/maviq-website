@@ -59,8 +59,9 @@ h2 { font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1.05; letter-spacing: -
 .pinned h2 { position: relative; z-index: 1; }
 .pinned h2 span { display: block; }
 .film { position: relative; height: 66vh; aspect-ratio: 1000 / 1240; }
-.film img, .film canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.film canvas { opacity: 0; }
+.film img { width: 100%; height: 100%; }
+/* Larger than the still, so that the phone has room to turn and come close. */
+.film canvas { position: absolute; top: -20%; left: -20%; width: 140%; height: 140%; opacity: 0; pointer-events: none; }
 .playing .film canvas { opacity: 1; }
 .playing .film img { opacity: 0; }
 
@@ -178,7 +179,8 @@ footer hr { border: 0; border-top: 1px solid #d2d2d7; margin: 16px 0 4px; }
 
   .js .turn { height: 300vh; }
   .js .pinned { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
-  .js .film { transform: scale(calc(1.35 - 0.35 * var(--turn, 0))); transform-origin: 50% 40%; }
+  /* No still before the live phone is ready: it shows another pose. */
+  .js .turn:not(.failed) .film img { opacity: 0; }
   .js .pinned .late { opacity: clamp(0, calc((var(--turn, 0) - 0.45) * 4), 1); }
 
   .js [data-reveal] { opacity: 0; translate: 0 44px; transition: opacity 0.9s cubic-bezier(0.2, 0.6, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.6, 0.2, 1); }
@@ -194,8 +196,8 @@ footer hr { border: 0; border-top: 1px solid #d2d2d7; margin: 16px 0 4px; }
 
   /* Pictures drift with the scroll, where the browser can do it by itself. */
   @supports (animation-timeline: view()) {
-    .tile .shot { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
-    .end .shot { animation: slide linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
+    .tile .shot { will-change: translate, scale; animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    .end .shot { will-change: translate, scale; animation: slide linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
   }
 }
 @keyframes appear { from { opacity: 0; translate: 0 26px; } }
