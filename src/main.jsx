@@ -1,5 +1,5 @@
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import '@fontsource-variable/lexend/index.css'
+import '@fontsource-variable/inter/index.css'
 import './styles.css'
 import App from './App.jsx'
 

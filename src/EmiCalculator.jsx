@@ -33,9 +33,11 @@ export default function EmiCalculator() {
         <strong>{rupees(monthly, 2)}</strong>
         <p>{rupees(total - amount)} interest on a total of {rupees(total)}</p>
       </div>
-      <Slider label="Loan amount" value={amount} text={rupees(amount)} onChange={setAmount} min={50000} max={5000000} step={50000} />
-      <Slider label="Interest per year" value={rate} text={`${rate}%`} onChange={setRate} min={5} max={24} step={0.1} />
-      <Slider label="Duration" value={years} text={years === 1 ? '1 year' : `${years} years`} onChange={setYears} min={1} max={30} step={1} />
+      <div className="sliders">
+        <Slider label="Loan amount" value={amount} text={rupees(amount)} onChange={setAmount} min={50000} max={5000000} step={50000} />
+        <Slider label="Interest per year" value={rate} text={`${rate}%`} onChange={setRate} min={5} max={24} step={0.1} />
+        <Slider label="Duration" value={years} text={years === 1 ? '1 year' : `${years} years`} onChange={setYears} min={1} max={30} step={1} />
+      </div>
     </div>
   )
 }
