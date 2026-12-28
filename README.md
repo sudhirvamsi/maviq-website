@@ -8,3 +8,4 @@ Static React site for the MAVIQ Android app. Every push to `main` publishes it t
 
 - Texts, links and the Google Play address: `src/content.js`
 - Own domain: set it under Settings > Pages, then change the address in `index.html`
+- Product pictures: `cd render && npm install --legacy-peer-deps && npm run render` builds them in 3D from `public/screens` (needs Chrome on a Mac)

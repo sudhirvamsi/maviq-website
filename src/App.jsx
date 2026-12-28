@@ -4,12 +4,9 @@ import EmiCalculator from './EmiCalculator.jsx'
 
 const links = [['#money', 'Money'], ['#daily', 'Daily life'], ['#health', 'Health'], ['#calculators', 'Calculators'], ['#privacy', 'Privacy'], ['#tools', 'All tools']]
 
-function Phone({ screen, alt = '', className = '', eager = false }) {
-  return (
-    <div className={`phone ${className}`}>
-      <img src={`./screens/${screen}.webp`} alt={alt} width="694" height="1382" loading={eager ? 'eager' : 'lazy'} />
-    </div>
-  )
+/** Product pictures, made by render/render.mjs from the app's own screens. */
+function Shot({ name, eager = false, ...img }) {
+  return <img className={`shot ${name}-shot`} src={`./shots/${name}.webp`} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} {...img} />
 }
 
 function Nav() {
@@ -51,11 +48,7 @@ function Hero() {
         <a className="link" href="#calculators">Try the EMI calculator</a>
       </p>
       <p className="note">{PLAY_URL ? 'Free for Android.' : 'Free for Android. Coming soon to Google Play.'}</p>
-      <div className="trio">
-        <Phone screen="daily" className="left" alt="Daily Life page with to-dos, notes and shopping" eager />
-        <Phone screen="home" className="front" alt="MAVIQ home page with this month's balance and bank accounts" eager />
-        <Phone screen="health" className="right" alt="Health page with steps and water" eager />
-      </div>
+      <Shot name="hero" width="2400" height="1440" alt="Three phones showing the Daily Life, home and Health pages of MAVIQ" eager />
     </section>
   )
 }
@@ -66,6 +59,7 @@ function Money() {
   return (
     <section className="money" id="money">
       <h2>Know your money. Down to the last rupee.</h2>
+      <Shot name="money" width="2400" height="1300" alt="Three phones lying side by side with expenses, a monthly report and due dates" />
       <div className="viewer">
         <div className="phone">
           {moneyViews.map((v, i) => (
@@ -91,12 +85,12 @@ function Tiles() {
       <div className="tile" id="daily">
         <h2>Daily life</h2>
         <p>Notes, to-dos, shopping, birthdays and medicine times. Remembered for you.</p>
-        <Phone screen="daily" alt="Daily Life page with to-do, notes, shopping, birthday and medicine cards" />
+        <Shot name="daily" width="1200" height="1300" alt="Daily Life page with to-do, notes, shopping, birthday and medicine cards" />
       </div>
       <div className="tile" id="health">
         <h2>Health</h2>
         <p>Set a step goal, record a walk with its route, and log your water and weight.</p>
-        <Phone screen="health" alt="Health page with 3200 steps and half of the day's water" />
+        <Shot name="health" width="1200" height="1300" alt="Health page with 3200 steps and half of the day's water" />
       </div>
     </section>
   )
