@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { CONTACT_URL, moneyViews, PLAY_URL, PRIVACY_URL, toolGroups } from './content.js'
 import EmiCalculator from './EmiCalculator.jsx'
+import { useReveal } from './motion.js'
+import Turn from './Turn.jsx'
 
 const links = [['#money', 'Money'], ['#daily', 'Daily life'], ['#health', 'Health'], ['#calculators', 'Calculators'], ['#privacy', 'Privacy'], ['#tools', 'All tools']]
 
@@ -58,9 +60,10 @@ function Money() {
   const [active, setActive] = useState(0)
   return (
     <section className="money" id="money">
-      <h2>Know your money. Down to the last rupee.</h2>
-      <Shot name="money" width="2400" height="1300" alt="Three phones lying side by side with expenses, a monthly report and due dates" />
-      <div className="viewer">
+      <Turn>
+        <h2><span>Know your money.</span> <span className="late">Down to the last rupee.</span></h2>
+      </Turn>
+      <div className="viewer" data-reveal>
         <div className="phone">
           {moneyViews.map((v, i) => (
             <img key={v.screen} src={`./screens/${v.screen}.webp`} alt={i === active ? v.alt : ''} aria-hidden={i !== active} width="694" height="1382" className={i === active ? 'on' : ''} loading="lazy" />
@@ -83,13 +86,13 @@ function Tiles() {
   return (
     <section className="tiles">
       <div className="tile" id="daily">
-        <h2>Daily life</h2>
-        <p>Notes, to-dos, shopping, birthdays and medicine times. Remembered for you.</p>
+        <h2 data-reveal>Daily life</h2>
+        <p data-reveal>Notes, to-dos, shopping, birthdays and medicine times. Remembered for you.</p>
         <Shot name="daily" width="1200" height="1300" alt="Daily Life page with to-do, notes, shopping, birthday and medicine cards" />
       </div>
       <div className="tile" id="health">
-        <h2>Health</h2>
-        <p>Set a step goal, record a walk with its route, and log your water and weight.</p>
+        <h2 data-reveal>Health</h2>
+        <p data-reveal>Set a step goal, record a walk with its route, and log your water and weight.</p>
         <Shot name="health" width="1200" height="1300" alt="Health page with 3200 steps and half of the day's water" />
       </div>
     </section>
@@ -99,12 +102,12 @@ function Tiles() {
 function Privacy() {
   return (
     <section className="privacy" id="privacy">
-      <h2>What you enter stays on your phone.</h2>
-      <p className="intro">There is no MAVIQ account and no MAVIQ server. The developer never receives your data.</p>
+      <h2 data-reveal>What you enter stays on your phone.</h2>
+      <p className="intro" data-reveal>There is no MAVIQ account and no MAVIQ server. The developer never receives your data.</p>
       <div className="facts">
-        <p><strong>No ads. No tracking.</strong> The internet is used only for walk maps and place names. Everything else works offline.</p>
-        <p><strong>Locked your way.</strong> Open the app with a PIN, fingerprint or face. Screenshots are blocked.</p>
-        <p><strong>Card numbers, encrypted.</strong> The key stays in your phone, and the numbers never go into a backup or an export.</p>
+        <p data-reveal><strong>No ads. No tracking.</strong> The internet is used only for walk maps and place names. Everything else works offline.</p>
+        <p data-reveal><strong>Locked your way.</strong> Open the app with a PIN, fingerprint or face. Screenshots are blocked.</p>
+        <p data-reveal><strong>Card numbers, encrypted.</strong> The key stays in your phone, and the numbers never go into a backup or an export.</p>
       </div>
       <a className="link" href={PRIVACY_URL}>Read the privacy policy</a>
     </section>
@@ -126,10 +129,10 @@ function Tools() {
   const move = (by) => row.current.scrollBy({ left: by * (row.current.firstElementChild.offsetWidth + 20) })
   return (
     <section className="tools" id="tools">
-      <h2>{toolGroups.reduce((n, g) => n + g.tools.length, 0)} tools. One app.</h2>
+      <h2 data-reveal>{toolGroups.reduce((n, g) => n + g.tools.length, 0)} tools. One app.</h2>
       <div className="row" ref={row} onScroll={update} tabIndex="0" role="group" aria-label="Tools by group">
         {toolGroups.map((g) => (
-          <article key={g.name}>
+          <article key={g.name} data-reveal>
             <h3>{g.name}</h3>
             <p>{g.line}</p>
             <ul>
@@ -147,6 +150,7 @@ function Tools() {
 }
 
 export default function App() {
+  useReveal()
   return (
     <>
       <Nav />
@@ -155,12 +159,17 @@ export default function App() {
         <Money />
         <Tiles />
         <section className="calculators" id="calculators">
-          <h2>Know the EMI before you sign.</h2>
-          <p className="intro">Try it here. The app has the same calculator, along with GST, interest, discount, percentage, age and dates.</p>
+          <h2 data-reveal>Know the EMI before you sign.</h2>
+          <p className="intro" data-reveal>Try it here. The app has the same calculator, along with GST, interest, discount, percentage, age and dates.</p>
           <EmiCalculator />
         </section>
         <Privacy />
         <Tools />
+        <section className="end">
+          <h2 data-reveal>Your whole day in one app.</h2>
+          <p data-reveal>{PLAY_URL ? <a className="pill" href={PLAY_URL}>Get it on Google Play</a> : 'Coming soon to Google Play.'}</p>
+          <Shot name="money" width="2400" height="1300" alt="Three phones lying side by side with expenses, a monthly report and due dates" />
+        </section>
       </main>
       <footer>
         <div>

@@ -27,7 +27,7 @@ export default function EmiCalculator() {
   const monthly = emi(amount, rate, years * 12)
   const total = monthly * years * 12
   return (
-    <div className="emi">
+    <div className="emi" data-reveal>
       <div className="result">
         <p>Monthly EMI</p>
         <strong>{rupees(monthly, 2)}</strong>

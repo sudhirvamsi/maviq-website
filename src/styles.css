@@ -53,10 +53,17 @@ h2 { font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1.05; letter-spacing: -
 .hero-shot { width: min(1280px, 100%); margin: clamp(20px, 3vw, 40px) auto 0; padding-bottom: clamp(28px, 4vw, 56px); filter: drop-shadow(0 34px 34px rgb(0 0 0 / 0.16)); }
 
 /* Money, on black */
-.money { background: #000; color: #f5f5f7; padding: var(--gap) var(--pad); }
-.money h2 { max-width: 12em; }
-.money-shot { width: 100vw; max-width: none; margin-left: calc(50% - 50vw); }
-.viewer { margin-top: clamp(24px, 3vw, 40px); background: #161617; border-radius: 28px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 760px; }
+.money { background: #000; color: #f5f5f7; padding: 0 var(--pad) var(--gap); }
+/* The pinned stage. --turn runs from 0 to 1 while it is scrolled through. */
+.pinned { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 76px 0 28px; text-align: center; }
+.pinned h2 span { display: block; }
+.film { position: relative; height: 66vh; aspect-ratio: 1000 / 1240; }
+.film img, .film canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.film canvas { opacity: 0; }
+.playing .film canvas { opacity: 1; }
+.playing .film img { opacity: 0; }
+
+.viewer { margin-top: clamp(40px, 5vw, 72px); background: #161617; border-radius: 28px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 760px; }
 .viewer .phone { --w: min(310px, 32vw); grid-column: 2; grid-row: 1; justify-self: center; box-shadow: inset 0 0 0 1.5px #6b6c72; }
 .viewer .phone img { position: absolute; inset: calc(var(--w) * 0.024); width: var(--w); height: auto; aspect-ratio: 694 / 1382; opacity: 0; transition: opacity 0.5s; }
 .viewer .phone img.on { opacity: 1; }
@@ -120,6 +127,12 @@ h2 { font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1.05; letter-spacing: -
 .paddles i { width: 10px; height: 10px; border: solid #515154; border-width: 2px 2px 0 0; transform: translateX(-2px) rotate(45deg); }
 .paddles button:first-child i { transform: translateX(2px) rotate(-135deg); }
 
+/* Closing */
+.end { background: #000; color: #f5f5f7; text-align: center; padding: var(--gap) 0 0; overflow: clip; }
+.end h2 { padding: 0 22px; }
+.end p { margin: 18px 0 clamp(8px, 2vw, 24px); font-size: clamp(1.18rem, 1.9vw, 1.5rem); color: #a1a1a6; }
+.end .shot { width: 100%; }
+
 footer { background: var(--grey); color: var(--soft); font-size: 12px; letter-spacing: -0.01em; }
 footer div { max-width: 1024px; margin: auto; padding: 20px 22px 24px; }
 footer p + p { margin-top: 8px; }
@@ -155,12 +168,39 @@ footer hr { border: 0; border-top: 1px solid #d2d2d7; margin: 16px 0 4px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-shot { animation: rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  /* Opening: words first, then the phones. */
+  .hero h1, .tagline, .actions, .note { animation: appear 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .tagline { animation-delay: 0.12s; }
+  .actions { animation-delay: 0.24s; }
+  .note { animation-delay: 0.32s; }
+  .hero-shot { animation: arrive 1.5s 0.2s cubic-bezier(0.16, 0.8, 0.2, 1) backwards; }
+
+  .js .turn { height: 300vh; }
+  .js .pinned { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+  .js .film { transform: scale(calc(1.35 - 0.35 * var(--turn, 0))); transform-origin: 50% 40%; }
+  .js .pinned .late { opacity: clamp(0, calc((var(--turn, 0) - 0.45) * 4), 1); }
+
+  .js [data-reveal] { opacity: 0; translate: 0 44px; transition: opacity 0.9s cubic-bezier(0.2, 0.6, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.6, 0.2, 1); }
+  .js [data-reveal].seen { opacity: 1; translate: 0; }
+  .js .emi[data-reveal], .js .viewer[data-reveal] { scale: 0.95; transition-property: opacity, translate, scale; }
+  .js .emi.seen, .js .viewer.seen { scale: 1; }
+  .facts p:nth-child(2), .row article:nth-child(2) { transition-delay: 0.12s; }
+  .facts p:nth-child(3), .row article:nth-child(3) { transition-delay: 0.24s; }
+  .row article:nth-child(4) { transition-delay: 0.36s; }
+
+  .pill { transition: background 0.2s, transform 0.2s; }
+  .pill:active { transform: scale(0.96); }
+
+  /* Pictures drift with the scroll, where the browser can do it by itself. */
   @supports (animation-timeline: view()) {
-    .tile .shot, .money-shot { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .tile .shot { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    .end .shot { animation: slide linear both; animation-timeline: view(); animation-range: entry 0% cover 60%; }
   }
 }
-@keyframes rise { from { translate: 0 90px; } }
+@keyframes appear { from { opacity: 0; translate: 0 26px; } }
+@keyframes arrive { from { opacity: 0; translate: 0 130px; scale: 0.88; } }
+@keyframes drift { from { translate: 0 110px; scale: 0.86; } }
+@keyframes slide { from { translate: 14% 90px; scale: 1.12; } }
 @keyframes open { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   html, .row { scroll-behavior: auto; }
