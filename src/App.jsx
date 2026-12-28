@@ -47,6 +47,17 @@ function Hero() {
   return (
     <section className="hero" id="top" data-lake>
       <Slot name="hero" shot="hero" alt="The services of MAVIQ floating over a lake at dawn" />
+      <div className="loader" role="progressbar" aria-label="Loading the 3D scene">
+        <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+          <defs><clipPath id="horizon"><path d="M0 0H120V46L103 38L60 78L17 38L0 46Z" /></clipPath></defs>
+          <g clipPath="url(#horizon)"><g className="rising">
+            <circle cx="60" cy="38" r="14" />
+            <path d="M60 17v-7M45 22l-4-6M75 22l4-6M35 33l-7-2M85 33l7-2" />
+          </g></g>
+          <path className="em" d="M20 98V48L60 86L100 48V98" />
+        </svg>
+        <span><i /></span>
+      </div>
       <div className="words">
         <div>
           <h1>Your whole day<br />in one app</h1>

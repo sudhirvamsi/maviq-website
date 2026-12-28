@@ -37,7 +37,7 @@ const scenes = {
   end: { show: ['logo', 3.1, 0, -0.6], tiles: main, galaxy: true },
 }
 
-export async function createWorld(canvas, page, { calm }) {
+export async function createWorld(canvas, page, { calm, loaded }) {
   const slots = [...page.querySelectorAll('[data-slot]')], lake = page.querySelectorAll('[data-lake]')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -46,6 +46,7 @@ export async function createWorld(canvas, page, { calm }) {
   renderer.shadowMap.type = THREE.PCFShadowMap
   const names = [...new Set(Object.values(scenes).map((s) => s.screen).filter(Boolean))]
   const tiles = await loadTiles()
+  loaded(0.7)
   const pictures = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await loadPicture(`./screens/${n}.webp`, renderer)])))
 
   const stage = new THREE.Scene()
@@ -189,7 +190,7 @@ export async function createWorld(canvas, page, { calm }) {
 
     // The opening: out of the light, turning, until it faces you.
     const age = calm ? 99 : time - born, arrive = 1 - (1 - clamp(age / 3.4, 0, 1)) ** 4
-    if (!landed && age > 0.1) { landed = true; document.documentElement.classList.add('awake') }
+    if (!landed && age > 0.1) { landed = true; document.documentElement.classList.add('awake', 'ready') }
 
     const to = target()
     q = landed ? q + (to - q) * soft(9) : to
@@ -313,7 +314,9 @@ export async function createWorld(canvas, page, { calm }) {
     resize()
   }
   addEventListener('resize', onResize)
+  loaded(0.9)
   await renderer.compileAsync(stage, camera)
+  loaded(1)
   running = requestAnimationFrame(loop)
   return () => {
     cancelAnimationFrame(running)

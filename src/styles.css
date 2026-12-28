@@ -62,6 +62,20 @@ section, .facts, .belt { position: relative; }
 .dive { flex: none; width: 210px; min-height: 150px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; background: #4a3fd6; border-radius: 18px; color: #fff; font-size: 21px; font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; text-decoration: none; }
 .dive i { align-self: flex-end; width: 14px; height: 14px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
+/* While the 3D loads, the sun of the logo rises. It stands where the 3D logo appears. */
+.loader { display: none; }
+.js .loader { position: absolute; inset: 64px 0 36%; display: grid; place-content: center; justify-items: center; gap: 22px; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; }
+.js.ready .loader { opacity: 0; visibility: hidden; }
+.loader svg { overflow: visible; }
+.loader path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.loader .em { stroke: #fff; stroke-width: 15; }
+.loader clipPath path { stroke: none; }
+.rising { transform: translateY(calc((1 - var(--loaded, 0)) * 52px)); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.rising circle { fill: var(--sun); }
+.rising path { stroke: var(--sun); stroke-width: 5; }
+.loader span { width: 120px; height: 4px; border-radius: 4px; background: #2b3172; overflow: hidden; }
+.loader i { display: block; height: 100%; border-radius: 4px; background: var(--sun); transform-origin: left; transform: scaleX(var(--loaded, 0)); transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
 /* Scenes */
 .scene { min-height: 112vh; padding: 90px var(--pad) 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 4vw; align-items: center; }
 .scene .slot { height: min(86vh, 900px); }
@@ -133,7 +147,7 @@ footer hr { border: 0; border-top: 1px solid #2b3172; margin: 18px 0 4px; }
   .words .pill { font-size: 16px; padding: 12px 13px; }
   .words .actions { gap: 8px; }
   .dive { display: none; }
-  .hero .slot, .end .slot { inset: 70px 0 38%; }
+  .hero .slot, .end .slot, .js .loader { inset: 70px 0 38%; }
   .scene, .flip { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 92px 20px 30px; min-height: 0; }
   .flip .text { order: 0; }
   .scene .slot { height: 68vh; height: 68svh; margin: 0 -20px; }
@@ -148,6 +162,7 @@ footer hr { border: 0; border-top: 1px solid #2b3172; margin: 18px 0 4px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .loader svg { animation: glow 1.8s ease-in-out infinite; }
   .belt ul { animation: belt 60s linear infinite; }
   .js .words > * { opacity: 0; translate: 0 40px; transition: opacity 1.4s 1.5s, translate 1.8s 1.5s cubic-bezier(0.16, 0.8, 0.2, 1); }
   .js .words > * + * { transition-delay: 2.1s; }
@@ -155,6 +170,7 @@ footer hr { border: 0; border-top: 1px solid #2b3172; margin: 18px 0 4px; }
   .js [data-reveal] { opacity: 0; translate: 0 50px; transition: opacity 0.9s cubic-bezier(0.2, 0.6, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.6, 0.2, 1); }
   .js [data-reveal].seen { opacity: 1; translate: 0; }
 }
+@keyframes glow { 50% { opacity: 0.72; } }
 @keyframes belt { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
