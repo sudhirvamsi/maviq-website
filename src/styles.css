@@ -50,21 +50,21 @@ section, .facts, .belt { position: relative; }
 .slot img { height: 100%; width: 100%; object-fit: cover; border-radius: 28px; pointer-events: none; }
 .js:not(.flat) .slot img { display: none; }
 
-/* Opening. The waterline is SHORE in sky.js. */
+/* Opening */
 .hero, .end { height: 100vh; height: 100svh; min-height: 640px; }
-.hero .slot, .end .slot { position: absolute; inset: 64px 0 36%; }
-.flat .hero .slot, .flat .end .slot, html:not(.js) .hero .slot, html:not(.js) .end .slot { inset: 0; }
-.flat .hero img, .flat .end img, html:not(.js) .hero img, html:not(.js) .end img { border-radius: 0; }
-.words { position: absolute; inset: auto var(--pad) clamp(20px, 4.4vh, 44px); display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; pointer-events: none; }
+.hero .slot, .js .loader { position: absolute; inset: 70px 3vw 3vh 46%; }
+.end .slot { position: absolute; inset: 64px 0 36%; }
+.flat .hero, .flat .end, html:not(.js) .hero, html:not(.js) .end { background: linear-gradient(#21409f, #5a66c8 40%, #b487c4 75%, #12296e); }
+.words { position: absolute; inset: 0 auto 0 var(--pad); width: 46%; display: flex; align-items: center; pointer-events: none; }
+/* A deeper sky behind the words */
+.hero::before { content: ''; position: absolute; inset: 0 45% 0 0; background: linear-gradient(90deg, rgb(10 16 66 / 0.74) 35%, transparent); mask-image: linear-gradient(#000 70%, transparent); pointer-events: none; }
 .words a { pointer-events: auto; }
-.words .intro { margin-top: 12px; }
+.words .intro { margin-top: 20px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.dive { flex: none; width: 210px; min-height: 150px; padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; background: #4a3fd6; border-radius: 18px; color: #fff; font-size: 21px; font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; text-decoration: none; }
-.dive i { align-self: flex-end; width: 14px; height: 14px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
 /* While the 3D loads, the sun of the logo rises. It stands where the 3D logo appears. */
 .loader { display: none; }
-.js .loader { position: absolute; inset: 64px 0 36%; display: grid; place-content: center; justify-items: center; gap: 22px; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; }
+.js .loader { display: grid; place-content: center; justify-items: center; gap: 22px; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; }
 .js.ready .loader { opacity: 0; visibility: hidden; }
 .loader svg { overflow: visible; }
 .loader path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -118,7 +118,7 @@ section, .facts, .belt { position: relative; }
 .groups li { display: flex; align-items: center; gap: 14px; min-height: 60px; font-weight: 550; perspective: 300px; }
 .groups li img { width: 46px; height: 46px; padding: 0; background: #fff; border-radius: 14px; }
 
-/* Closing: the lake by night */
+/* Closing: a sky full of stars */
 .end { text-align: center; }
 .end > div:last-child { position: absolute; inset: 68% 20px auto; }
 .end p { margin-top: 20px; font-size: 1.3rem; }
@@ -146,8 +146,11 @@ footer hr { border: 0; border-top: 1px solid #2b3172; margin: 18px 0 4px; }
   h1 { font-size: min(11.6vw, 4rem); }
   .words .pill { font-size: 16px; padding: 12px 13px; }
   .words .actions { gap: 8px; }
-  .dive { display: none; }
-  .hero .slot, .end .slot, .js .loader { inset: 70px 0 38%; }
+  .hero::before { inset: auto 0 0; height: 280px; background: linear-gradient(transparent, rgb(10 16 66 / 0.8) 28%); mask-image: linear-gradient(#000 82%, transparent); }
+  .words { inset: auto 20px 26px; width: auto; }
+  .words .intro { margin-top: 12px; }
+  .hero .slot, .js .loader { inset: 66px 0 274px; }
+  .end .slot { inset: 70px 0 38%; }
   .scene, .flip { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 92px 20px 30px; min-height: 0; }
   .flip .text { order: 0; }
   .scene .slot { height: 68vh; height: 68svh; margin: 0 -20px; }
@@ -164,8 +167,7 @@ footer hr { border: 0; border-top: 1px solid #2b3172; margin: 18px 0 4px; }
 @media (prefers-reduced-motion: no-preference) {
   .loader svg { animation: glow 1.8s ease-in-out infinite; }
   .belt ul { animation: belt 60s linear infinite; }
-  .js .words > * { opacity: 0; translate: 0 40px; transition: opacity 1.4s 1.5s, translate 1.8s 1.5s cubic-bezier(0.16, 0.8, 0.2, 1); }
-  .js .words > * + * { transition-delay: 2.1s; }
+  .js .words > * { opacity: 0; translate: 0 40px; transition: opacity 1.2s 0.5s, translate 1.4s 0.5s cubic-bezier(0.16, 0.8, 0.2, 1); }
   .js.awake .words > * { opacity: 1; translate: 0; }
   .js [data-reveal] { opacity: 0; translate: 0 50px; transition: opacity 0.9s cubic-bezier(0.2, 0.6, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.6, 0.2, 1); }
   .js [data-reveal].seen { opacity: 1; translate: 0; }

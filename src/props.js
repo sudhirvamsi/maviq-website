@@ -91,7 +91,6 @@ export function guide() {
   glow.colorSpace = THREE.SRGBColorSpace
   const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffb04a', blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }))
   halo.scale.setScalar(9)
-  halo.layers.set(1) // not mirrored in the lake
   // Brighter than white, so that it blooms; without bloom it keeps its plain colour.
   g.userData.blaze = (on) => fire.color.set('#ffc24a').multiplyScalar(on ? 1.9 : 1)
   g.add(halo, new THREE.PointLight('#ffc877', 1.15, 0, 0))

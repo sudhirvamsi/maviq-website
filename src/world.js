@@ -7,15 +7,25 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { buildPhone, loadPicture, studio } from './phoneModel.js'
 import * as make from './props.js'
 import { buildSky } from './sky.js'
-import { loadTiles } from './tiles.js'
+import { label, loadTiles } from './tiles.js'
 import { toolGroups } from './content.js'
 
 const deg = THREE.MathUtils.degToRad, TAU = Math.PI * 2, { lerp, clamp, smoothstep } = THREE.MathUtils
 const FOV = 22, VIEW = 20
 const DISTANCE = VIEW / 2 / Math.tan(deg(FOV / 2))
 
-// Over the lake only the main features float, the ones with a scene of their own.
-const main = ['expenses', 'payments', 'reports', 'todo', 'birthdays', 'medicine', 'walking', 'water', 'emi']
+/** The opening shows the main features one after the other: [name in props.js, size, y, words, seconds its own clock is ahead, speed of that clock]. */
+const parade = [
+  ['wallet', 1.12, -0.9, 'Income & Expenses', 0, 1],
+  ['reminder', 1.2, -0.6, 'Due Dates', 0.6, 1],
+  ['report', 1.4, 0.2, 'Monthly Reports', 0, 1],
+  ['todo', 1.3, 0, 'To-do List', 0, 1.25],
+  ['birthday', 1.25, -0.4, 'Birthdays', 3, 1],
+  ['medicine', 1.4, 0.3, 'Medicine', 0, 1.2],
+  ['walk', 1.4, 0.3, 'Walking', 0, 1.9],
+  ['glass', 1.3, 0.2, 'Water', 0, 1.9],
+]
+const TURN = 3.8
 const ids = (name) => toolGroups.find((g) => g.name === name).tools.map(([id]) => id)
 /**
  * show: the feature itself, large, as [name in props.js, size, x, y].
@@ -23,7 +33,7 @@ const ids = (name) => toolGroups.find((g) => g.name === name).tools.map(([id]) =
  */
 const back = [3.6, 0.9, -5, 0.72], left = [-3.6, 0.9, -5, 0.72]
 const scenes = {
-  hero: { show: ['logo', 3.1, 0, -0.6], galaxy: true, tiles: main },
+  hero: { parade, tiles: [] },
   expenses: { hue: '#c98a1c', show: ['wallet', 1.2, -0.8, -0.6], tiles: ['expenses', 'accounts', 'messages', 'tracker'], screen: 'expenses', phone: back, turn: [6, -24, 6] },
   payments: { hue: '#2f6bff', show: ['reminder', 1.05, -1.2, -1], tiles: ['payments', 'loans', 'tracker'], screen: 'payments', phone: back, turn: [5, -26, 6] },
   reports: { hue: '#7a4dff', show: ['report', 1.25, -0.8, -0.4], tiles: ['reports', 'budgets', 'savings'], screen: 'reports', phone: back, turn: [6, -24, 6] },
@@ -34,11 +44,11 @@ const scenes = {
   water: { hue: '#1aa3ff', show: ['glass', 1.25, 0, -1.2], tiles: ['water', 'health_notes'] },
   loan: { hue: '#4d6bff', show: ['piles', 1.7, 0, -0.6], tiles: ids('Calculators'), fan: true },
   privacy: { hue: '#d9971f', show: ['padlock', 1.15, 0, 0.9], tiles: [] },
-  end: { show: ['logo', 3.1, 0, -0.6], tiles: main, galaxy: true },
+  end: { show: ['logo', 3.1, 0, -0.6], tiles: [], logo: true },
 }
 
 export async function createWorld(canvas, page, { calm, loaded }) {
-  const slots = [...page.querySelectorAll('[data-slot]')], lake = page.querySelectorAll('[data-lake]')
+  const slots = [...page.querySelectorAll('[data-slot]')], skies = page.querySelectorAll('[data-sky]')
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.NeutralToneMapping
   renderer.toneMappingExposure = 1.12
@@ -61,25 +71,32 @@ export async function createWorld(canvas, page, { calm, loaded }) {
   stage.add(sun)
   const camera = new THREE.PerspectiveCamera(FOV, 1, 5, 140)
   camera.position.z = DISTANCE
-  camera.layers.enable(1)
 
   const sky = buildSky(), air = sky.material.uniforms
   stage.add(sky)
   const guide = make.guide()
   stage.add(guide)
-  // What floats over the lake, drawn once more for its reflection.
-  const twin = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType })
-  air.uTwin.value = twin.texture
   let composer, bloom
 
   const acts = slots.map((slot) => {
-    const plan = scenes[slot.dataset.slot], root = new THREE.Group(), [name, size, x, y] = plan.show
+    const plan = scenes[slot.dataset.slot], root = new THREE.Group()
+    stage.add(root)
+    const shared = { slot, plan, root, ring: [], spin: 0, speed: 0, hue: new THREE.Color(plan.hue ?? '#000') }
+    if (plan.parade) {
+      const cast = plan.parade.map(([name, size, y, words, ahead, pace]) => {
+        const star = make[name](), holder = new THREE.Group(), sign = label(words)
+        holder.add(star)
+        root.add(holder, sign)
+        return { star, holder, sign, size, y, ahead, pace }
+      })
+      return { ...shared, cast }
+    }
+    const [name, size, x, y] = plan.show
     const star = make[name](), holder = new THREE.Group()
     holder.add(star)
     root.add(holder)
     const ring = plan.tiles.map((id) => { const t = tiles.get(id).clone(); root.add(t); return t })
-    stage.add(root)
-    return { slot, plan, root, star, holder, size, x0: x, y0: y, ring, spin: 0, speed: 0, hue: new THREE.Color(plan.hue ?? '#000') }
+    return { ...shared, star, holder, size, x0: x, y0: y, ring }
   })
   acts.forEach((a) => a.hue.convertLinearToSRGB())
   const phones = [0, 1].map(() => { const p = buildPhone(pictures.expenses); stage.add(p); return p })
@@ -93,7 +110,6 @@ export async function createWorld(canvas, page, { calm, loaded }) {
     tall = canvas.clientHeight
     renderer.setPixelRatio(sharpness)
     renderer.setSize(wide, tall, false)
-    twin.setSize(Math.ceil(wide / 2), Math.ceil(tall / 2))
     if (!stacked && !composer) {
       composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 }))
       bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.4, 0.75, 1.15)
@@ -144,7 +160,7 @@ export async function createWorld(canvas, page, { calm, loaded }) {
       a.x = (b.left + b.width / 2 - wide / 2) * unit()
       a.y = (tall / 2 - a.mid - offset) * unit()
       // A scene is about 17 high and 13 wide.
-      a.scale = Math.min((b.height * unit()) / 17, (b.width * unit()) / (a.plan.galaxy ? 13 : 13.5))
+      a.scale = Math.min((b.height * unit()) / 17, (b.width * unit()) / 13.5)
       a.half = (b.width * unit()) / a.scale / 2
     }
   }
@@ -154,6 +170,26 @@ export async function createWorld(canvas, page, { calm, loaded }) {
     phone.scale.setScalar(a.scale * size)
     phone.rotation.set(deg(x) + pointer.sy * 0.1, deg(y + sway) + pointer.sx * 0.2 + a.spin, deg(z))
     phone.userData.show(pictures[a.plan.screen])
+  }
+
+  /** One feature at a time: it comes up out of the clouds, does what it does, and leaves for the sky. */
+  const perform = (a, here, age, dt) => {
+    const clock = calm ? TURN * 0.8 : Math.max(0, age - 0.9), now = Math.floor(clock / TURN), n = a.cast.length
+    a.cast.forEach((c, i) => {
+      const back = (now - i + n) % n, since = clock - (now - back) * TURN
+      const on = calm ? i === 0 : age > 0.9 && (back === 0 || (back === 1 && now > 0 && since < TURN + 0.9))
+      c.holder.visible = c.sign.visible = on
+      if (!on) return
+      const rise = 1 - (1 - clamp(since / 1.3, 0, 1)) ** 4, gone = smoothstep(since, TURN - 0.15, TURN + 0.85), size = Math.max(0.001, (0.15 + 0.85 * rise) * (1 - gone) * here)
+      c.holder.position.set(gone * 3, c.y + 0.7 - (1 - rise) * 11 + gone * gone * 11 + (calm ? 0 : Math.sin(age * 0.9) * 0.18), (1 - rise) * 5 - gone * 14)
+      c.holder.rotation.set(pointer.sy * 0.14, pointer.sx * 0.35 + a.spin - (1 - rise) * 4 + gone * 2.5, 0)
+      c.holder.scale.setScalar(c.size * size)
+      c.star.userData.play(since * c.pace + c.ahead, smoothstep(since, 0.1, 1.5) * here, dt)
+      const said = smoothstep(since, 0.5, 1) * (1 - smoothstep(since, TURN - 0.4, TURN)) * here
+      c.sign.visible = said > 0.15
+      c.sign.position.set(0, -7.2 - (1 - said), 4)
+      c.sign.scale.setScalar(Math.max(0.001, 2 * said))
+    })
   }
 
   let q = 0, last = 0, slow = 0, running = 0, born = null, landed = false
@@ -185,7 +221,7 @@ export async function createWorld(canvas, page, { calm, loaded }) {
       if (grabbed?.act === a) continue
       a.spin += a.speed * dt
       a.speed *= Math.exp(-dt * 1.6)
-      if (!a.plan.galaxy) a.spin += (Math.round(a.spin / TAU) * TAU - a.spin) * soft(1.4)
+      a.spin += (Math.round(a.spin / TAU) * TAU - a.spin) * soft(1.4)
     }
 
     // The opening: out of the light, turning, until it faces you.
@@ -226,29 +262,19 @@ export async function createWorld(canvas, page, { calm, loaded }) {
       }
     }
 
-    acts.forEach((a, k) => {
+    acts.forEach((a) => {
       const here = calm ? 1 : 1 - smoothstep(a.near, 0.3, 1)
       a.root.visible = here > 0.001 && a.near < 1.4
       if (!a.root.visible) return
-      const beat = calm ? 3.6 : time, first = k === 0, born = first ? arrive : 1, n = a.ring.length, rise = calm ? 0 : clamp((a.mid - innerHeight / 2) / innerHeight, -1, 1)
+      const beat = calm ? 3.6 : time, n = a.ring.length, rise = calm ? 0 : clamp((a.mid - innerHeight / 2) / innerHeight, -1, 1)
       a.root.position.set(a.x, a.y, 0)
       a.root.scale.setScalar(a.scale)
+      if (a.cast) return perform(a, here, age, dt)
       a.holder.position.set(a.x0, a.y0 + Math.sin(beat * 0.8) * 0.15, 0)
-      a.holder.scale.setScalar(a.size * (0.25 + 0.75 * here) * born)
-      a.holder.rotation.set(pointer.sy * 0.12, pointer.sx * 0.25 + (a.plan.galaxy ? (1 - born) * -5 : a.spin), 0)
-      a.star.userData.play(beat, first ? here * born : here, dt)
+      a.holder.scale.setScalar(a.size * (0.25 + 0.75 * here))
+      a.holder.rotation.set(pointer.sy * 0.12, pointer.sx * 0.25 + a.spin, 0)
+      a.star.userData.play(beat, here, dt)
       a.ring.forEach((tile, i) => {
-        if (a.plan.galaxy) {
-          // One wheel of features round the logo, so that none ever hides another.
-          // At first they rise out of the lake, one after the other.
-          const out = calm ? 1 : first ? 1 - (1 - clamp((age - 0.7 - i * 0.14) / 2.6, 0, 1)) ** 3 : here
-          const angle = (0.5 - i / n) * TAU + 0.35 - beat * 0.07 - a.spin + (1 - out) * 1.6, narrow = a.half < 9
-          const rx = Math.min(15, a.half - 1.7) * (0.35 + 0.65 * out), size = (narrow ? 0.86 : 1.2) + Math.sin(beat * 0.5 + i * 2.4) * 0.07
-          tile.position.set(Math.cos(angle) * rx, lerp(-11, 0.4 + Math.sin(angle) * (narrow ? 6.9 : 5.7) + Math.sin(beat * 0.7 + i * 1.9) * 0.2, out), 2 + Math.sin(beat * 0.4 + i * 1.7))
-          tile.rotation.set(pointer.sy * 0.2 + Math.sin(beat * 0.7 + i) * 0.08, Math.sin(beat * 0.45 + i * 1.3) * 0.35 + pointer.sx * 0.3, Math.sin(beat * 0.5 + i * 2) * 0.06)
-          tile.scale.setScalar(Math.max(0.001, size * smoothstep(out, 0, 0.35) * here))
-          return
-        }
         // Beside the feature: a slow wheel that stands upright, tile faces to the front.
         const angle = (a.plan.fan ? Math.PI * (1.12 - (i / (n - 1)) * 1.24) : (i / n) * TAU + Math.PI * 0.75) + Math.sin(beat * 0.25) * 0.22 + (1 - here) * 2.5 + rise
         tile.position.set(Math.cos(angle) * Math.min(6.2, a.half - 1.1) * (2 - here), Math.sin(angle) * 6.3 * (2 - here), 2.9 + Math.sin(beat * 0.6 + i * 2) * 0.6)
@@ -256,11 +282,11 @@ export async function createWorld(canvas, page, { calm, loaded }) {
         tile.scale.setScalar(0.86 * Math.max(0.001, here))
       })
     })
-    // The sun goes from scene to scene, in an arc; over the lake it sits in the logo.
+    // The sun goes from scene to scene, in an arc; at the end it takes its place in the logo.
     const spot = (a, i) => {
-      if (a.plan.galaxy) return [a.x, a.y + (a.y0 + 1.75) * a.scale, 0.6, 1.0 * a.scale]
+      if (a.plan.logo) return [a.x, a.y + (a.y0 + 1.75) * a.scale, 0.6, 1.0 * a.scale]
       const side = i % 2 ? 1 : -1
-      return [a.x + side * Math.min(5.4, a.half - 1.7) * a.scale, a.y + 6.6 * a.scale, 3, 0.62 * a.scale]
+      return [a.x + side * Math.min(5.4, a.half - 1.7) * a.scale, a.y + 6.6 * a.scale, 3, (a.cast ? 1 : 0.62) * a.scale]
     }
     const g = Math.min(acts.length - 2, Math.floor(q)), gt = q - g, ge = smoothstep(gt, 0.08, 0.92), from = spot(acts[g], g), goal = spot(acts[g + 1], g + 1), at = from.map((v, i) => lerp(v, goal[i], i === 0 ? ge : gt))
     guide.position.set(at[0] + (calm ? 0 : Math.sin(time * 0.9) * 0.12), at[1] + (calm ? 0 : Math.sin(time * 1.3) * 0.12) - (1 - arrive) * 6, at[2] + Math.sin(ge * Math.PI) * 5)
@@ -273,8 +299,8 @@ export async function createWorld(canvas, page, { calm, loaded }) {
     air.uTime.value = calm ? 0 : time
     air.uDawn.value = clamp(age / 3, 0, 1) ** 1.5
     air.uPointer.value.set(pointer.sx, pointer.sy)
-    air.uHero.value.set(lake[0].offsetTop, lake[0].offsetHeight)
-    air.uEnd.value.set(lake[1].offsetTop, lake[1].offsetHeight)
+    air.uHero.value.set(skies[0].offsetTop, skies[0].offsetHeight)
+    air.uEnd.value.set(skies[1].offsetTop, skies[1].offsetHeight)
     const lit = acts.filter((a) => a.plan.hue && a.near < 1.6).slice(0, 3)
     for (let i = 0; i < 3; i++) {
       const a = lit[i]
@@ -282,22 +308,6 @@ export async function createWorld(canvas, page, { calm, loaded }) {
         air.uGlow.value[i].set(a.x / unit() + wide / 2, a.mid + scrollY, a.scale / unit() * 11, 0.62 * (1 - smoothstep(a.near, 0.3, 1.5)))
         air.uHue.value[i].copy(a.hue)
       } else air.uGlow.value[i].w = 0
-    }
-    const over = [acts[0], acts.at(-1)].find((a) => a.root.visible)
-    air.uMirror.value = over ? 1 : 0
-    if (over) {
-      const hidden = stage.children.filter((c) => c.visible && c !== over.root && c !== guide && !c.isLight)
-      hidden.forEach((c) => { c.visible = false })
-      renderer.shadowMap.autoUpdate = false
-      camera.layers.disable(1)
-      renderer.setRenderTarget(twin)
-      renderer.setClearColor('#000', 0)
-      renderer.clear()
-      renderer.render(stage, camera)
-      renderer.setRenderTarget(null)
-      renderer.shadowMap.autoUpdate = true
-      camera.layers.enable(1)
-      hidden.forEach((c) => { c.visible = true })
     }
     if (stacked || !composer) renderer.render(stage, camera)
     else composer.render()

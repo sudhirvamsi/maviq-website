@@ -10,9 +10,9 @@ await page.goto(process.argv[2] ?? 'http://localhost:5173/')
 await page.waitForSelector('.awake', { state: 'attached' })
 await page.addStyleTag({ content: 'body * { visibility: hidden !important } .world { visibility: visible !important }' })
 for (const slot of (await page.$$('[data-slot]')).slice(0, -1)) {
-  const name = await slot.evaluate((s) => { const b = (s.closest('[data-lake]') ?? s).getBoundingClientRect(); scrollTo(0, b.top + scrollY + b.height / 2 - innerHeight / 2); return s.dataset.slot })
+  const name = await slot.evaluate((s) => { const b = s.getBoundingClientRect(); scrollTo(0, b.top + scrollY + b.height / 2 - innerHeight / 2); return s.dataset.slot })
   await page.waitForTimeout(1500)
-  const place = await slot.evaluateHandle((s) => s.closest('[data-lake]') ?? s), b = await place.boundingBox(), y = Math.max(0, b.y)
+  const b = await slot.boundingBox(), y = Math.max(0, b.y)
   await sharp(await page.screenshot({ clip: { x: b.x, y, width: b.width, height: Math.min(900, b.y + b.height) - y } })).webp({ quality: 86 }).toFile(`../public/shots/${name}.webp`)
 }
 await browser.close()

@@ -57,7 +57,7 @@ function solid(svg) {
     return [ink(color), g]
   })
 }
-function label(name) {
+export function label(name) {
   const c = Object.assign(document.createElement('canvas'), { width: 512, height: 120 }), x = c.getContext('2d')
   let size = 62
   do x.font = `600 ${--size}px 'Host Grotesk Variable', Arial, sans-serif`
@@ -77,7 +77,6 @@ function label(name) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.797), new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, depthWrite: false }))
   m.position.set(0, -1.5, 0.9)
   m.renderOrder = 3
-  m.layers.set(1) // not mirrored in the lake
   return m
 }
 

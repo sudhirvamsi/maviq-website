@@ -45,8 +45,8 @@ const services = toolGroups.flatMap((g) => g.tools)
 
 function Hero() {
   return (
-    <section className="hero" id="top" data-lake>
-      <Slot name="hero" shot="hero" alt="The services of MAVIQ floating over a lake at dawn" />
+    <section className="hero" id="top" data-sky>
+      <Slot name="hero" shot="hero" alt="A wallet with coins, above the clouds at dawn" />
       <div className="loader" role="progressbar" aria-label="Loading the 3D scene">
         <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
           <defs><clipPath id="horizon"><path d="M0 0H120V46L103 38L60 78L17 38L0 46Z" /></clipPath></defs>
@@ -67,7 +67,6 @@ function Hero() {
             {PLAY_URL ? <a className="pill" href={PLAY_URL}>Get it on Google Play</a> : <a className="pill" href="#money">See what it does</a>}
           </p>
         </div>
-        <a className="dive" href="#money">{services.length} services wait below the surface<i /></a>
       </div>
     </section>
   )
@@ -141,8 +140,8 @@ export default function App() {
           <ul>{[...services, ...services].map(([icon, name], i) => <li key={i}>{name}</li>)}</ul>
         </div>
         <Tools />
-        <section className="end" data-lake>
-          <Slot name="end" shot="hero" />
+        <section className="end" data-sky>
+          <Slot name="end" />
           <div>
             <h2 data-reveal>Your whole day in one app.</h2>
             <p data-reveal>{PLAY_URL ? <a className="pill" href={PLAY_URL}>Get it on Google Play</a> : 'Coming soon to Google Play.'}</p>
