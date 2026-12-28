@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { loan } from './shared.js'
 
 /** Same formula as the app. */
 export function emi(principal, yearlyRate, months) {
@@ -26,12 +27,14 @@ export default function EmiCalculator() {
   const [years, setYears] = useState(5)
   const monthly = emi(amount, rate, years * 12)
   const total = monthly * years * 12
+  useEffect(() => { Object.assign(loan, { amount, interest: total - amount }) }, [amount, total])
   return (
     <div className="emi" data-reveal>
       <div className="result">
         <p>Monthly EMI</p>
         <strong>{rupees(monthly, 2)}</strong>
-        <p>{rupees(total - amount)} interest on a total of {rupees(total)}</p>
+        <p className="parts"><span className="lent">{rupees(amount)} loan</span><span className="cost">{rupees(total - amount)} interest</span></p>
+        <p>{rupees(total)} to pay in all</p>
       </div>
       <div className="sliders">
         <Slider label="Loan amount" value={amount} text={rupees(amount)} onChange={setAmount} min={50000} max={5000000} step={50000} />

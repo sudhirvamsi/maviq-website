@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
-import { CONTACT_URL, moneyViews, PLAY_URL, PRIVACY_URL, toolGroups } from './content.js'
+import { useEffect, useState } from 'react'
+import { CONTACT_URL, features, moneyViews, PLAY_URL, PRIVACY_URL, toolGroups } from './content.js'
 import EmiCalculator from './EmiCalculator.jsx'
+import { useMoves } from './moves.js'
 import { useReveal } from './motion.js'
-import Turn from './Turn.jsx'
+import Stage from './Stage.jsx'
 
 const links = [['#money', 'Money'], ['#daily', 'Daily life'], ['#health', 'Health'], ['#calculators', 'Calculators'], ['#privacy', 'Privacy'], ['#tools', 'All tools']]
 
-/** Product pictures, made by render/render.mjs from the app's own screens. */
-function Shot({ name, eager = false, ...img }) {
-  return <img className={`shot ${name}-shot`} src={`./shots/${name}.webp`} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} {...img} />
+/** The place of a 3D scene. The picture is for browsers without 3D. */
+function Slot({ name, shot, alt = '' }) {
+  return <div className="slot" data-slot={name}>{shot && <img src={`./shots/${shot}.webp`} alt={alt} loading="lazy" />}</div>
 }
 
 function Nav() {
@@ -40,110 +41,50 @@ function Nav() {
   )
 }
 
+const services = toolGroups.flatMap((g) => g.tools)
+
 function Hero() {
   return (
-    <section className="hero" id="top">
-      <h1>MAVIQ</h1>
-      <p className="tagline">Your whole day in one app.</p>
-      <p className="actions">
-        {PLAY_URL ? <a className="pill" href={PLAY_URL}>Get it on Google Play</a> : <a className="pill" href="#money">Take a look</a>}
-        <a className="link" href="#calculators">Try the EMI calculator</a>
-      </p>
-      <p className="note">{PLAY_URL ? 'Free for Android.' : 'Free for Android. Coming soon to Google Play.'}</p>
-      <Shot name="hero" width="2400" height="1440" alt="Three phones showing the Daily Life, home and Health pages of MAVIQ" eager />
-    </section>
-  )
-}
-
-/** Pills that open into a description, next to a phone that shows the matching screen. */
-function Money() {
-  const [active, setActive] = useState(0)
-  return (
-    <section className="money" id="money">
-      <Turn>
-        <h2><span>Know your money.</span> <span className="late">Down to the last rupee.</span></h2>
-      </Turn>
-      <div className="viewer" data-reveal>
-        <div className="phone">
-          {moneyViews.map((v, i) => (
-            <img key={v.screen} src={`./screens/${v.screen}.webp`} alt={i === active ? v.alt : ''} aria-hidden={i !== active} width="694" height="1382" className={i === active ? 'on' : ''} loading="lazy" />
-          ))}
+    <section className="hero" id="top" data-lake>
+      <Slot name="hero" shot="hero" alt="The services of MAVIQ floating over a lake at dawn" />
+      <div className="words">
+        <div>
+          <h1>Your whole day<br />in one app</h1>
+          <p className="intro">Money, health and daily life. Free for Android{PLAY_URL ? '.' : ', coming soon to Google Play.'}</p>
+          <p className="actions">
+            <a className="pill line" href="#calculators">Try the EMI calculator</a>
+            {PLAY_URL ? <a className="pill" href={PLAY_URL}>Get it on Google Play</a> : <a className="pill" href="#money">See what it does</a>}
+          </p>
         </div>
-        <ul>
-          {moneyViews.map((v, i) => (
-            <li key={v.screen} className={i === active ? 'on' : ''}>
-              <button type="button" aria-expanded={i === active} onClick={() => setActive(i)}><span className="plus" aria-hidden="true" />{v.name}</button>
-              <div className="fold"><p><strong>{v.name}.</strong> {v.text}</p></div>
-            </li>
-          ))}
-        </ul>
+        <a className="dive" href="#money">{services.length} services wait below the surface<i /></a>
       </div>
     </section>
   )
 }
 
-function Tiles() {
+function Scene({ id, name, className = '', shot, alt, children }) {
   return (
-    <section className="tiles">
-      <div className="tile" id="daily">
-        <h2 data-reveal>Daily life</h2>
-        <p data-reveal>Notes, to-dos, shopping, birthdays and medicine times. Remembered for you.</p>
-        <Shot name="daily" width="1200" height="1300" alt="Daily Life page with to-do, notes, shopping, birthday and medicine cards" />
-      </div>
-      <div className="tile" id="health">
-        <h2 data-reveal>Health</h2>
-        <p data-reveal>Set a step goal, record a walk with its route, and log your water and weight.</p>
-        <Shot name="health" width="1200" height="1300" alt="Health page with 3200 steps and half of the day's water" />
-      </div>
-    </section>
-  )
-}
-
-function Privacy() {
-  return (
-    <section className="privacy" id="privacy">
-      <h2 data-reveal>What you enter stays on your phone.</h2>
-      <p className="intro" data-reveal>There is no MAVIQ account and no MAVIQ server. The developer never receives your data.</p>
-      <div className="facts">
-        <p data-reveal><strong>No ads. No tracking.</strong> The internet is used only for walk maps and place names. Everything else works offline.</p>
-        <p data-reveal><strong>Locked your way.</strong> Open the app with a PIN, fingerprint or face. Screenshots are blocked.</p>
-        <p data-reveal><strong>Card numbers, encrypted.</strong> The key stays in your phone, and the numbers never go into a backup or an export.</p>
-      </div>
-      <a className="link" href={PRIVACY_URL}>Read the privacy policy</a>
+    <section className={`scene ${className}`} id={id}>
+      <div className="text">{children}</div>
+      <Slot name={name} shot={shot} alt={alt} />
     </section>
   )
 }
 
 function Tools() {
-  const row = useRef(null)
-  const [ends, setEnds] = useState([true, false])
-  const update = () => {
-    const el = row.current
-    setEnds([el.scrollLeft < 8, el.scrollLeft + el.clientWidth > el.scrollWidth - 8])
-  }
-  useEffect(() => {
-    update()
-    addEventListener('resize', update)
-    return () => removeEventListener('resize', update)
-  }, [])
-  const move = (by) => row.current.scrollBy({ left: by * (row.current.firstElementChild.offsetWidth + 20) })
   return (
     <section className="tools" id="tools">
-      <h2 data-reveal>{toolGroups.reduce((n, g) => n + g.tools.length, 0)} tools. One app.</h2>
-      <div className="row" ref={row} onScroll={update} tabIndex="0" role="group" aria-label="Tools by group">
+      <h2 data-reveal>{services.length} tools. One app.</h2>
+      <div className="groups">
         {toolGroups.map((g) => (
           <article key={g.name} data-reveal>
             <h3>{g.name}</h3>
             <p>{g.line}</p>
             <ul>
-              {g.tools.map(([icon, name]) => <li key={icon}><img src={`./icons/${icon}.svg`} alt="" width="44" height="44" loading="lazy" />{name}</li>)}
+              {g.tools.map(([icon, name]) => <li key={icon} data-move={icon}><img src={`./icons/${icon}.svg`} alt="" width="56" height="56" />{name}</li>)}
             </ul>
           </article>
         ))}
-      </div>
-      <div className="paddles">
-        <button type="button" aria-label="Previous" disabled={ends[0]} onClick={() => move(-1)}><i /></button>
-        <button type="button" aria-label="Next" disabled={ends[1]} onClick={() => move(1)}><i /></button>
       </div>
     </section>
   )
@@ -151,24 +92,50 @@ function Tools() {
 
 export default function App() {
   useReveal()
+  useMoves()
   return (
     <>
       <Nav />
       <main>
+        <Stage />
         <Hero />
-        <Money />
-        <Tiles />
-        <section className="calculators" id="calculators">
+        {moneyViews.map((v, i) => (
+          <Scene key={v.screen} id={i ? undefined : 'money'} name={v.screen} className="money" shot={v.screen} alt={v.alt}>
+            {i ? <h2 data-reveal>{v.name}</h2> : <h2 data-reveal>Know your money. Down to the last rupee.</h2>}
+            <p className="intro" data-reveal>{v.text}</p>
+          </Scene>
+        ))}
+        {features.map((f) => (
+          <Scene key={f.show} id={f.id} name={f.show} className={f.look} shot={f.show} alt={f.alt}>
+            <h2 data-reveal>{f.title}</h2>
+            <p className="intro" data-reveal>{f.text}</p>
+          </Scene>
+        ))}
+        <Scene id="calculators" name="loan" className="loan flip" shot="loan" alt="Two piles of coins">
           <h2 data-reveal>Know the EMI before you sign.</h2>
-          <p className="intro" data-reveal>Try it here. The app has the same calculator, along with GST, interest, discount, percentage, age and dates.</p>
+          <p className="intro" data-reveal>Move the sliders and watch the interest pile up. The app has the same calculator, along with GST, interest, discount, percentage, age and dates.</p>
           <EmiCalculator />
-        </section>
-        <Privacy />
+        </Scene>
+        <Scene id="privacy" name="privacy" className="privacy" shot="privacy" alt="A closed padlock">
+          <h2 data-reveal>What you enter stays on your phone.</h2>
+          <p className="intro" data-reveal>There is no MAVIQ account and no MAVIQ server. The developer never receives your data.</p>
+          <a className="link" href={PRIVACY_URL}>Read the privacy policy</a>
+        </Scene>
+        <div className="facts">
+          <p data-reveal><strong>No ads. No tracking.</strong> The internet is used only for walk maps and place names. Everything else works offline.</p>
+          <p data-reveal><strong>Locked your way.</strong> Open the app with a PIN, fingerprint or face. Screenshots are blocked.</p>
+          <p data-reveal><strong>Card numbers, encrypted.</strong> The key stays in your phone, and the numbers never go into a backup or an export.</p>
+        </div>
+        <div className="belt" aria-hidden="true">
+          <ul>{[...services, ...services].map(([icon, name], i) => <li key={i}>{name}</li>)}</ul>
+        </div>
         <Tools />
-        <section className="end">
-          <h2 data-reveal>Your whole day in one app.</h2>
-          <p data-reveal>{PLAY_URL ? <a className="pill" href={PLAY_URL}>Get it on Google Play</a> : 'Coming soon to Google Play.'}</p>
-          <Shot name="money" width="2400" height="1300" alt="Three phones lying side by side with expenses, a monthly report and due dates" />
+        <section className="end" data-lake>
+          <Slot name="end" shot="hero" />
+          <div>
+            <h2 data-reveal>Your whole day in one app.</h2>
+            <p data-reveal>{PLAY_URL ? <a className="pill" href={PLAY_URL}>Get it on Google Play</a> : 'Coming soon to Google Play.'}</p>
+          </div>
         </section>
       </main>
       <footer>
