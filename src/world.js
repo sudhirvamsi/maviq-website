@@ -14,14 +14,16 @@ const deg = THREE.MathUtils.degToRad, TAU = Math.PI * 2, { lerp, clamp, smoothst
 const FOV = 22, VIEW = 20
 const DISTANCE = VIEW / 2 / Math.tan(deg(FOV / 2))
 
-const all = toolGroups.flatMap((g) => g.tools.map(([id]) => id)), ids = (name) => toolGroups.find((g) => g.name === name).tools.map(([id]) => id)
+// Over the lake only the main features float, the ones with a scene of their own.
+const main = ['expenses', 'payments', 'reports', 'todo', 'birthdays', 'medicine', 'walking', 'water', 'emi']
+const ids = (name) => toolGroups.find((g) => g.name === name).tools.map(([id]) => id)
 /**
  * show: the feature itself, large, as [name in props.js, size, x, y].
  * hue: the light behind it. tiles: the services that float round it. screen: what the small phone behind shows; phone: where it stands, and its turn.
  */
 const back = [3.6, 0.9, -5, 0.72], left = [-3.6, 0.9, -5, 0.72]
 const scenes = {
-  hero: { show: ['logo', 3.1, 0, -0.6], galaxy: true, tiles: all },
+  hero: { show: ['logo', 3.1, 0, -0.6], galaxy: true, tiles: main },
   expenses: { hue: '#c98a1c', show: ['wallet', 1.2, -0.8, -0.6], tiles: ['expenses', 'accounts', 'messages', 'tracker'], screen: 'expenses', phone: back, turn: [6, -24, 6] },
   payments: { hue: '#2f6bff', show: ['reminder', 1.05, -1.2, -1], tiles: ['payments', 'loans', 'tracker'], screen: 'payments', phone: back, turn: [5, -26, 6] },
   reports: { hue: '#7a4dff', show: ['report', 1.25, -0.8, -0.4], tiles: ['reports', 'budgets', 'savings'], screen: 'reports', phone: back, turn: [6, -24, 6] },
@@ -32,7 +34,7 @@ const scenes = {
   water: { hue: '#1aa3ff', show: ['glass', 1.25, 0, -1.2], tiles: ['water', 'health_notes'] },
   loan: { hue: '#4d6bff', show: ['piles', 1.7, 0, -0.6], tiles: ids('Calculators'), fan: true },
   privacy: { hue: '#d9971f', show: ['padlock', 1.15, 0, 0.9], tiles: [] },
-  end: { show: ['logo', 3.1, 0, -0.6], tiles: all, galaxy: true },
+  end: { show: ['logo', 3.1, 0, -0.6], tiles: main, galaxy: true },
 }
 
 export async function createWorld(canvas, page, { calm }) {
@@ -236,14 +238,14 @@ export async function createWorld(canvas, page, { calm }) {
       a.star.userData.play(beat, first ? here * born : here, dt)
       a.ring.forEach((tile, i) => {
         if (a.plan.galaxy) {
-          // Three rings of services. At first they rise out of the lake, one after the other.
-          const row = i % 3, per = Math.ceil((n - row) / 3), out = calm ? 1 : first ? 1 - (1 - clamp((age - 0.7 - i * 0.06) / 2.6, 0, 1)) ** 3 : here
-          const angle = (Math.floor(i / 3) / per) * TAU + row * 0.5 + beat * [0.1, -0.075, 0.12][row] + a.spin * [1, 0.8, 1.2][row] + (1 - out) * 2.2
-          const narrow = a.half < 9, rx = Math.max(4.4, Math.min([13.5, 17.5, 12][row], a.half - 1.5)) * (0.35 + 0.65 * out), front = Math.sin(angle)
-          const level = [narrow ? 6.6 : 5.6, 1, narrow ? -5 : -4.4][row] - front * [1, 1.9, 0.8][row]
-          tile.position.set(Math.cos(angle) * rx, lerp(-11, level + Math.sin(beat * 0.7 + i * 1.9) * 0.25, out), front * 9)
-          tile.rotation.set(pointer.sy * 0.2 + Math.sin(beat * 0.7 + i) * 0.08, Math.cos(angle) * 0.4 + pointer.sx * 0.3, Math.sin(beat * 0.5 + i * 2) * 0.06)
-          tile.scale.setScalar(Math.max(0.001, (narrow ? 0.62 : 0.9) * lerp(0.62, 1.16, front * 0.5 + 0.5) * smoothstep(out, 0, 0.35) * here))
+          // One wheel of features round the logo, so that none ever hides another.
+          // At first they rise out of the lake, one after the other.
+          const out = calm ? 1 : first ? 1 - (1 - clamp((age - 0.7 - i * 0.14) / 2.6, 0, 1)) ** 3 : here
+          const angle = (0.5 - i / n) * TAU + 0.35 - beat * 0.07 - a.spin + (1 - out) * 1.6, narrow = a.half < 9
+          const rx = Math.min(15, a.half - 1.7) * (0.35 + 0.65 * out), size = (narrow ? 0.86 : 1.2) + Math.sin(beat * 0.5 + i * 2.4) * 0.07
+          tile.position.set(Math.cos(angle) * rx, lerp(-11, 0.4 + Math.sin(angle) * (narrow ? 6.9 : 5.7) + Math.sin(beat * 0.7 + i * 1.9) * 0.2, out), 2 + Math.sin(beat * 0.4 + i * 1.7))
+          tile.rotation.set(pointer.sy * 0.2 + Math.sin(beat * 0.7 + i) * 0.08, Math.sin(beat * 0.45 + i * 1.3) * 0.35 + pointer.sx * 0.3, Math.sin(beat * 0.5 + i * 2) * 0.06)
+          tile.scale.setScalar(Math.max(0.001, size * smoothstep(out, 0, 0.35) * here))
           return
         }
         // Beside the feature: a slow wheel that stands upright, tile faces to the front.
